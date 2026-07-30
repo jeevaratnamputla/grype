@@ -316,7 +316,7 @@ func (d *DBDiffer) prepareTemplates(templates []string, r *strings.Replacer) []s
 		if d.config.Debug {
 			if tableCreate.MatchString(stmt) {
 				table := tableCreate.FindStringSubmatch(stmt)[1]
-				if d.db.Exec(fmt.Sprintf("SELECT 1 from %s", table)).Error == nil {
+				if d.db.Table(table).Exec("SELECT 1").Error == nil {
 					log.Debugf("skipping table creation for existing table %s", table)
 					continue
 				}
@@ -328,7 +328,7 @@ func (d *DBDiffer) prepareTemplates(templates []string, r *strings.Replacer) []s
 			if indexCreate.MatchString(stmt) {
 				index := indexCreate.FindStringSubmatch(stmt)[1]
 				count := 0
-				s := d.db.Raw(fmt.Sprintf("SELECT 1 from sqlite_master WHERE type = 'index' AND name = '%s'", index))
+				s := d.db.Raw("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = ?", index)
 				if s.Scan(&count).Error == nil && count > 0 {
 					log.Debugf("skipping index creation for existing index %s", index)
 					continue
@@ -337,7 +337,7 @@ func (d *DBDiffer) prepareTemplates(templates []string, r *strings.Replacer) []s
 			}
 			if viewCreate.MatchString(stmt) {
 				view := viewCreate.FindStringSubmatch(stmt)[1]
-				if d.db.Exec(fmt.Sprintf("SELECT 1 from %s", view)).Error == nil {
+				if d.db.Table(view).Exec("SELECT 1").Error == nil {
 					log.Debugf("skipping view creation for existing view %s", view)
 					return nil
 				}
