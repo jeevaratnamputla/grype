@@ -7,7 +7,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
-	"text/template"
+	"html/template"
 
 	"github.com/anchore/grype/grype/match"
 	"github.com/anchore/grype/grype/presenter/models"
