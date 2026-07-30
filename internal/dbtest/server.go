@@ -119,7 +119,7 @@ func (s *ServerBuilder) Start() (url string) {
 		case serverSubdir + archivePath:
 			w.Header().Set("Content-Type", "application/octet-stream")
 			w.WriteHeader(http.StatusOK)
-			_, _ = w.Write(s.dbContents)
+			_, _ = io.Copy(w, bytes.NewReader(s.dbContents))
 		default:
 			http.NotFound(w, r)
 			return
