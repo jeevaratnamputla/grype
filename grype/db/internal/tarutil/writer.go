@@ -77,6 +77,13 @@ func newCompressorWithCommands(archivePath string, compressorCommands map[string
 	return nil, ErrUnsupportedArchiveSuffix
 }
 
+// allowedCompressorBinaries is the set of permitted compressor binary names.
+// Only these binaries may be invoked via newShellCompressor to prevent command injection.
+var allowedCompressorBinaries = map[string]bool{
+	"zstd": true,
+	"xz":   true,
+}
+
 // shellCompressor wraps the stdin pipe of an external compression process and ensures proper cleanup.
 type shellCompressor struct {
 	cmd  *exec.Cmd
@@ -89,6 +96,10 @@ func newShellCompressor(c string, archive io.Writer) (*shellCompressor, error) {
 		return nil, fmt.Errorf("unable to parse command: %w", err)
 	}
 	binary := args[0]
+
+	if !allowedCompressorBinaries[binary] {
+		return nil, fmt.Errorf("compressor binary %q is not in the list of allowed binaries", binary)
+	}
 
 	binPath, err := exec.LookPath(binary)
 	if err != nil {
