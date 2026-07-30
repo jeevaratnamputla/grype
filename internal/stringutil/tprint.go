@@ -2,7 +2,7 @@ package stringutil
 
 import (
 	"bytes"
-	"text/template"
+	"html/template"
 )
 
 // Tprintf renders a string from a given template string and field values
