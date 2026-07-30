@@ -99,7 +99,7 @@ func newShellCompressor(c string, archive io.Writer) (*shellCompressor, error) {
 	}
 
 	args = args[1:]
-	cmd := exec.Command(binary, args...)
+	cmd := exec.Command(binPath, args...)
 	log.Debug(strings.Join(cmd.Args, " "))
 	cmd.Stdout = archive
 
