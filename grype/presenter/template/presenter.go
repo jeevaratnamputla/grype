@@ -5,7 +5,7 @@ import (
 	"io"
 	"os"
 	"reflect"
-	"text/template"
+	"html/template"
 
 	"github.com/Masterminds/sprig/v3"
 
