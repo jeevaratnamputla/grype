@@ -117,6 +117,7 @@ func (s *ServerBuilder) Start() (url string) {
 			w.WriteHeader(http.StatusOK)
 			_ = json.NewEncoder(w).Encode(latestDoc)
 		case serverSubdir + archivePath:
+			w.Header().Set("Content-Type", "application/octet-stream")
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write(s.dbContents)
 		default:
