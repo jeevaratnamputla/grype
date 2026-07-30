@@ -4,6 +4,10 @@ FROM scratch
 # needed for version check HTTPS request
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 
+# copy passwd/group so the 'nobody' user is resolvable in the scratch image
+COPY --from=build /etc/passwd /etc/passwd
+COPY --from=build /etc/group /etc/group
+
 # create the /tmp dir, which is needed for image content cache
 WORKDIR /tmp
 
@@ -25,5 +29,7 @@ LABEL org.opencontainers.image.licenses="Apache-2.0"
 LABEL io.artifacthub.package.readme-url="https://raw.githubusercontent.com/anchore/grype/main/README.md"
 LABEL io.artifacthub.package.logo-url="https://user-images.githubusercontent.com/5199289/136855393-d0a9eef9-ccf1-4e2b-9d7c-7aad16a567e5.png"
 LABEL io.artifacthub.package.license="Apache-2.0"
+
+USER nobody
 
 ENTRYPOINT ["/grype"]
