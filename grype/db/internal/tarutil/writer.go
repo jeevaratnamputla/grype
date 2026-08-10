@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 
 	"github.com/google/shlex"
@@ -109,7 +110,18 @@ func newShellCompressor(c string, archive io.Writer) (*shellCompressor, error) {
 		return nil, fmt.Errorf("unable to find binary %q in PATH", binary)
 	}
 
+	// Re-validate the resolved path: ensure the base name of the resolved binary
+	// is still in the allowlist. This guards against a compromised or unexpected
+	// LookPath result pointing to a disallowed executable.
+	resolvedBase := filepath.Base(binPath)
+	if !allowedCompressorBinaries[resolvedBase] {
+		return nil, fmt.Errorf("resolved binary path %q (base: %q) is not in the list of allowed binaries", binPath, resolvedBase)
+	}
+
 	args = args[1:]
+	// Use the fully resolved absolute path as the command to avoid any ambiguity.
+	// #nosec G204 -- binPath is resolved via exec.LookPath from an allowlisted binary name
+	// and re-validated against the allowlist above; args are not user-controlled at runtime.
 	cmd := exec.Command(binPath, args...)
 	log.Debug(strings.Join(cmd.Args, " "))
 	cmd.Stdout = archive
